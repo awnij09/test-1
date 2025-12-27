@@ -1,0 +1,54 @@
+$(function(){
+    var siteurl = $('#baseurlsite').val();
+    $.ajax({
+        type: "POST",
+        url: siteurl+'/mini-cart.php',
+        //dataType: 'json',
+        success: function(reponse) {
+            //console.log('get mini cart reponse: ',reponse)
+            //var content = reponse.content.replace(/SITEURL/g, siteurl);
+            $("#shopping-cart").html(reponse);
+        }
+    });
+
+    function togglePickupDayOption(){
+        var delivery= $('input[name="delivery"]:checked').val();
+        if(delivery=='pickup'){
+            $('.pickup-day-option').show();
+        }else $('.pickup-day-option').hide();
+    }
+    if($('input[name="delivery"]').html()!==undefined){        
+        togglePickupDayOption();
+        $('input[name="delivery"]').click(function() {
+            togglePickupDayOption();
+        });
+    }    
+});
+
+function removeCartItem(el){
+	//console.log('EL: ',$(el).html());
+	event.preventDefault();
+	var url = $(el).attr('href');
+	url = url.replace("action=delete", "action=delete-ajax");
+	//console.log('url: ',url);
+	$.ajax({
+		type: "POST",
+		url: url,
+		//data: $("#addform").serialize(),
+		dataType: 'json',
+		success: function(reponse) {	
+			var siteurl = $('#baseurlsite').val();
+			var content = reponse.content.replace(/SITEURL/g, siteurl);
+			$("#shopping-cart").html(content);
+			$(".dropdown-menu").addClass('block-minicart-show');
+			//$("#shopping-cart .dropdown-menu").perfectScrollbar();
+			setTimeout(
+				function(){
+					//console.log(".dropdown-menu");
+					$(".dropdown-menu").removeClass('block-minicart-show'); 
+				}, 4000
+			);
+		}
+	});
+	return false;
+}
